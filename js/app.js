@@ -199,7 +199,7 @@ heartBtn.addEventListener("click", (e) => {
 
 /* ===================== НАВИГАЦИЯ ===================== */
 let currentSlide = 0, photoUnlocked = false;
-const slides = [0, 1, 2, 3, 4].map(i => document.getElementById("slide" + i));
+const slides = [0, 1, 2, 3, 4, 5, 6].map(i => document.getElementById("slide" + i));
 
 function updateNav() {
   prevBtn.disabled = currentSlide === 0;
