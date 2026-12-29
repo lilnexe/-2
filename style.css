@@ -193,3 +193,82 @@ body::before { content:""; position:fixed; inset:0; pointer-events:none; z-index
 .music-controls button { border:0; border-radius:20px; padding:8px 14px; cursor:pointer; }
 .music-frame { width:100%; max-width:360px; height:90px; border:0; border-radius:12px; }
 @media (prefers-reduced-motion: reduce) { body::before,.vibe-emoji { animation:none; } }
+
+
+/* Контрастная тёмная тема: фон не мешает читать текст и видеть кнопки */
+:root {
+  --daily-bg-a: #241326;
+  --daily-bg-b: #101323;
+  --daily-glow: rgba(116, 48, 91, .24);
+}
+body {
+  background: radial-gradient(circle at 18% 15%, var(--daily-glow), transparent 38%),
+              linear-gradient(135deg, var(--daily-bg-a), var(--daily-bg-b)) !important;
+  color: #fff7fb;
+}
+body::before { opacity: .13; }
+.vibe-card {
+  color: #fff7fb;
+  background: rgba(24, 12, 31, .94);
+  border: 1px solid rgba(255, 142, 190, .62);
+  box-shadow: 0 18px 55px rgba(0, 0, 0, .48), 0 0 24px rgba(222, 65, 135, .12);
+  backdrop-filter: blur(12px);
+}
+.vibe-date, .vibe-footnote { color: #e8bad0; }
+.vibe-name { color: #ffd1e5; }
+.vibe-description { color: #fff1f7; }
+
+/* Основные действия и навигация */
+button, .menu-grid button, .nav-btn, .menu-btn,
+.extra button.act, .env-list button, .wheel-btn,
+.music-controls button, .dpad button, .answers button,
+.wheel-cats button, .extra-btn, .reset-mini-btn,
+.skip-btn, .wish-form button {
+  color: #fff !important;
+  background: linear-gradient(135deg, #c52d72, #852052) !important;
+  border: 1px solid rgba(255, 190, 218, .72) !important;
+  box-shadow: 0 4px 13px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255,255,255,.13);
+  font-weight: 650;
+  transition: transform .16s ease, filter .16s ease, box-shadow .16s ease;
+}
+button:hover, .menu-grid button:hover, .nav-btn:hover:not(:disabled),
+.menu-btn:hover, .extra button.act:hover, .wheel-btn:hover,
+.music-controls button:hover, .dpad button:hover, .answers button:hover,
+.wheel-cats button:hover, .extra-btn:hover, .reset-mini-btn:hover,
+.skip-btn:hover, .wish-form button:hover {
+  filter: brightness(1.2);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .36), 0 0 13px rgba(255, 91, 158, .28);
+}
+button:active { transform: translateY(1px) scale(.97); }
+button:focus-visible { outline: 3px solid #ffe08a; outline-offset: 3px; }
+button:disabled, .nav-btn:disabled { filter: grayscale(.45); opacity: .42 !important; box-shadow: none; }
+.menu-grid button {
+  background: linear-gradient(145deg, rgba(107, 31, 76, .96), rgba(48, 20, 52, .98)) !important;
+  border: 1px solid rgba(255, 166, 205, .7) !important;
+}
+.menu-grid button b { color: #ffe08a; }
+.wheel-cats button.on, .extra button.act.on {
+  background: linear-gradient(135deg, #ed5796, #a52c69) !important;
+  border-color: #ffe0ed !important;
+  box-shadow: 0 0 0 2px rgba(255, 180, 211, .22), 0 5px 16px rgba(0,0,0,.32);
+}
+.wheel-btn.ghost { background: linear-gradient(135deg, #49304d, #302039) !important; }
+.music-panel, .love-card, .moments-card, .maze-hud, .quote,
+.check-row, .goal, .wish-form input, .extra textarea {
+  background-color: rgba(28, 15, 34, .88);
+}
+.wish-form input, .extra textarea { color: #fff !important; }
+.wish-form input::placeholder, .extra textarea::placeholder { color: #d7b6c8; }
+
+/* Исправленный музыкальный плеер и контрастные элементы управления */
+.music-frame { display:block; width:100%; max-width:560px; height:315px; margin:10px auto; border:1px solid rgba(255,255,255,.22); }
+.music-controls button {
+  color:#fff;
+  background:linear-gradient(135deg,#b83272,#6e3fc0);
+  border:1px solid rgba(255,255,255,.35);
+  box-shadow:0 5px 16px rgba(0,0,0,.3);
+  font-weight:700;
+  padding:10px 16px;
+}
+.music-controls button:hover { filter:brightness(1.16); transform:translateY(-1px); }
+@media (max-width:600px) { .music-frame { height:210px; } }

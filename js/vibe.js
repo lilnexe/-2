@@ -1,13 +1,13 @@
 /* Ежедневный вайб и музыкальная открытка */
 (() => {
   const themes = [
-    ["#f8dce8","#dcecff","rgba(255,255,255,.62)"],
-    ["#e4dcff","#ffe4d8","rgba(255,255,255,.58)"],
-    ["#d9f0e5","#dce8ff","rgba(255,255,255,.62)"],
-    ["#ffe7c9","#f6dce9","rgba(255,255,255,.58)"],
-    ["#d8e9f5","#e9ddff","rgba(255,255,255,.62)"],
-    ["#f6dce0","#e6e2ff","rgba(255,255,255,.6)"],
-    ["#d9e8d2","#f7e7c9","rgba(255,255,255,.58)"]
+    ["#32172b","#111326","rgba(164,55,112,.24)"],
+    ["#241b42","#171326","rgba(115,79,180,.22)"],
+    ["#15352f","#101b2c","rgba(54,142,119,.20)"],
+    ["#40251d","#1b1426","rgba(190,105,58,.20)"],
+    ["#173149","#17152e","rgba(65,129,180,.22)"],
+    ["#3b1b2b","#19152e","rgba(177,64,116,.22)"],
+    ["#29351d","#171c2b","rgba(121,151,64,.18)"]
   ];
   const vibes = [
     ["☀️","Солнышко","Тёплый, светлый вайб. Рядом с тобой даже обычный день становится лучше."],
@@ -32,31 +32,49 @@
   set("vibeDate",new Intl.DateTimeFormat("ru-RU",{timeZone:"Europe/Moscow",day:"numeric",month:"long"}).format(new Date()));
   set("vibeEmoji",vibe[0]); set("vibeName",vibe[1]); set("vibeDescription",vibe[2]);
 
+  // Используются проверенные официальные клипы группы «Сплин».
   const tracks = [
-    ["Моя любовь","43ScNT79o50"],
-    ["Романс","29lSd5ucOOI"],
-    ["Выхода нет","SDTD4pL0mLc"],
-    ["Орбит без сахара","t-OvHZbID5s"]
+    ["Моя любовь", "43ScNT79o50"],
+    ["Романс", "29lSd5ucOOI"]
   ];
   let trackIndex = seed % tracks.length;
   const host = document.getElementById("postcardMusic");
-  function renderMusic(autoplay=false) {
-    if(!host) return;
-    const [name,id]=tracks[trackIndex];
-    host.innerHTML = `<div class="music-panel"><div class="music-title">Музыка для этой открытки — «${name}», Сплин</div><iframe class="music-frame" title="Сплин — ${name}" src="https://www.youtube-nocookie.com/embed/${id}?rel=0${autoplay?'&autoplay=1':''}" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><div class="music-controls"><button type="button" id="musicPrev">Предыдущая</button><button type="button" id="musicNext">Следующая</button></div><div class="vibe-footnote">Нажми на видео, чтобы включить звук. Треки воспроизводятся через YouTube.</div></div>`;
-    host.querySelector("#musicPrev").addEventListener("click",()=>{trackIndex=(trackIndex+tracks.length-1)%tracks.length;renderMusic(true)});
-    host.querySelector("#musicNext").addEventListener("click",()=>{trackIndex=(trackIndex+1)%tracks.length;renderMusic(true)});
+  function renderMusic() {
+    if (!host) return;
+    const [name, id] = tracks[trackIndex];
+    host.innerHTML = `
+      <div class="music-panel">
+        <div class="music-title">Музыка для этой открытки — «${name}», Сплин</div>
+        <div class="music-frame-wrap">
+          <iframe class="music-frame" title="Сплин — ${name}"
+            src="https://www.youtube-nocookie.com/embed/${id}?playsinline=1&rel=0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        </div>
+        <div class="music-controls">
+          <button type="button" id="musicPrev">Предыдущая песня</button>
+          <button type="button" id="musicNext">Следующая песня</button>
+        </div>
+        <div class="vibe-footnote">Нажми ▶ прямо на видеоплеере. Автозапуск может блокироваться браузером.</div>
+      </div>`;
+    host.querySelector("#musicPrev").addEventListener("click", () => {
+      trackIndex = (trackIndex + tracks.length - 1) % tracks.length;
+      renderMusic();
+    });
+    host.querySelector("#musicNext").addEventListener("click", () => {
+      trackIndex = (trackIndex + 1) % tracks.length;
+      renderMusic();
+    });
   }
-  const heart=document.getElementById("heartBtn");
-  if(heart) heart.addEventListener("click",()=>renderMusic(true));
+  // Открываем музыкальный блок вместе с открыткой, а не только при отдельном
+  // нажатии на сердечко: цветок может показать открытку автоматически.
+  const card = document.getElementById("loveCard");
+  if (card && host) {
+    const observer = new MutationObserver(() => {
+      if (card.classList.contains("visible") && !host.querySelector("iframe")) renderMusic();
+    });
+    observer.observe(card, { attributes: true, attributeFilter: ["class"] });
+    if (card.classList.contains("visible")) renderMusic();
+  }
   document.addEventListener("slidechange",e=>{ if(e.detail===9) { /* daily page already populated */ } });
-  // expose menu item without changing existing navigation logic
-  const menu=document.getElementById("menuGrid");
-  if(menu) {
-    const b=document.createElement("button");
-    const i=document.createElement("span"), t=document.createTextNode("Какое ты эмодзи по вайбу?");
-    i.textContent="🌟"; b.append(i,t);
-    b.addEventListener("click",()=>goToSlide(9));
-    menu.append(b);
-  }
 })();
