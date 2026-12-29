@@ -49,6 +49,7 @@
     "Вниз головой", "Ковчег", "Прочь из моей головы", "Шато Марго"
   ];
   let trackIndex = seed % tracks.length;
+  let userInteracted = false;
   const host = document.getElementById("postcardMusic");
   function renderMusic() {
     if (!host) return;
@@ -62,16 +63,18 @@
         <div class="music-title">Музыка — «${track.name}», ${track.artist}</div>
         ${isSearch ? `
           <div class="music-search-note">Открой трек в Яндекс Музыке и запусти воспроизведение.</div>
-        ` : `
+        ` : userInteracted ? `
           <iframe class="music-frame" title="Аудиоплеер Яндекс Музыки: ${track.artist} — ${track.name}"
-            src="https://music.yandex.ru/iframe/#track/${track.track}/${track.album}/black/hide/cover/"
-            allow="autoplay; encrypted-media" loading="lazy"></iframe>
+            src="https://music.yandex.ru/iframe/#track/${track.track}/${track.album}/black/hide/cover/?autoplay=1"
+            allow="autoplay; encrypted-media" allowfullscreen></iframe>
+        ` : `
+          <button type="button" class="music-start" id="musicStart">Включить музыку</button>
         `}
         <div class="music-controls">
           <button type="button" id="musicPrev">Предыдущая песня</button>
           <button type="button" id="musicNext">Следующая песня</button>
         </div>
-        <div class="vibe-footnote">${isSearch ? "Эта композиция открывается через поиск Яндекс Музыки." : "После переключения запусти новую песню кнопкой Play в плеере."}</div>
+        <div class="vibe-footnote">${isSearch ? "Эта композиция открывается через поиск Яндекс Музыки." : userInteracted ? "Плеер запускается автоматически после первого действия на странице." : "Браузер запрещает звук до первого действия. Нажми «Включить музыку» один раз — дальше плеер будет запускаться сам при переключении песен."}</div>
         <a class="music-yandex-link" href="${yandexTrackUrl}" target="_blank" rel="noopener noreferrer">${isSearch ? "Найти «Династию» в Яндекс Музыке" : "Открыть трек в Яндекс Музыке"}</a>
         <details class="music-more">
           <summary>Ещё песни Сплина</summary>
@@ -79,6 +82,8 @@
           <a class="music-artist-link" href="https://music.yandex.ru/artist/161243" target="_blank" rel="noopener noreferrer">Вся дискография Сплина в Яндекс Музыке</a>
         </details>
       </div>`;
+    const startButton = host.querySelector("#musicStart");
+    if (startButton) startButton.addEventListener("click", () => { userInteracted = true; renderMusic(); });
     host.querySelector("#musicPrev").addEventListener("click", () => {
       trackIndex = (trackIndex + tracks.length - 1) % tracks.length;
       renderMusic();
@@ -93,7 +98,7 @@
   const card = document.getElementById("loveCard");
   if (card && host) {
     const observer = new MutationObserver(() => {
-      if (card.classList.contains("visible") && !host.querySelector("iframe")) renderMusic();
+      if (card.classList.contains("visible") && !host.querySelector("iframe") && !host.querySelector(".music-start")) renderMusic();
     });
     observer.observe(card, { attributes: true, attributeFilter: ["class"] });
     if (card.classList.contains("visible")) renderMusic();

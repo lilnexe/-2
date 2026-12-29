@@ -293,3 +293,68 @@ button:disabled, .nav-btn:disabled { filter: grayscale(.45); opacity: .42 !impor
 @media (max-width: 420px) { .music-more-list { grid-template-columns: 1fr; } }
 
 .chest-card a { pointer-events: auto; }
+
+/* Сундук: фотография всегда остаётся внутри карточки */
+.chest-card {
+  box-sizing: border-box;
+  width: min(78%, 360px);
+  max-width: calc(100% - 24px);
+  overflow: hidden;
+  align-items: stretch;
+  min-width: 0;
+}
+.chest-card img {
+  display: block;
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  min-height: 0;
+  max-height: min(34vh, 250px);
+  object-fit: contain;
+  border-radius: 9px;
+}
+.chest-photo-caption, .chest-photo-credit, .chest-card .we {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.chest-photo-caption { color: #3a1740; }
+.chest-photo-credit { color: #70415e; }
+.chest-card .we { color: #a52c67; }
+@media (max-width: 600px) {
+  .chest-card { width: min(82%, 340px); bottom: 132px; padding: 7px; }
+  .chest-card img { max-height: min(31vh, 210px); }
+}
+
+
+/* Компактная карточка сундука: содержимое не выходит за её границы */
+.chest-card {
+  box-sizing: border-box !important;
+  width: min(78%, 340px) !important;
+  max-width: calc(100% - 20px) !important;
+  max-height: calc(100% - 12px);
+  overflow: hidden !important;
+  padding: 8px !important;
+}
+.chest-card img {
+  display: block;
+  flex: 0 1 auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  max-height: min(27vh, 190px) !important;
+  object-fit: contain !important;
+}
+.chest-photo-caption, .chest-photo-credit, .chest-card .we {
+  flex: 0 0 auto;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.music-start {
+  display: block; margin: 12px auto; padding: 12px 20px;
+  border: 1px solid rgba(255,210,230,.65); border-radius: 12px;
+  background: linear-gradient(135deg,#a52c67,#63315e); color: #fff;
+  font: inherit; font-weight: 700; cursor: pointer;
+}
