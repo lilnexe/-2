@@ -121,8 +121,7 @@ const isoScene = document.getElementById("isoScene");
 const isoStage = document.getElementById("isoStage");
 const hintText = document.getElementById("hintText");
 const heartBtn = document.getElementById("heartBtn");
-const prevBtn = document.getElementById("prevBtn");
-const nextBtn = document.getElementById("nextBtn");
+const menuBtn = document.getElementById("menuBtn");
 const navStatus = document.getElementById("navStatus");
 const outerPetals = [], innerPetals = [];
 
@@ -169,6 +168,8 @@ function finishBloom(instant) {
       if (navigator.vibrate) navigator.vibrate([30, 50, 30, 50, 80]);
     }
   };
+  // в обычный день меню открывается само, в особенный сначала остаётся послание
+  if (!todayData.isSpecial && !todayData.isRare) setTimeout(() => { if (currentSlide === 0) goToSlide(MENU); }, instant ? 900 : 1800);
   if (instant) show();
   else setTimeout(show, 700);
 }
@@ -198,30 +199,30 @@ heartBtn.addEventListener("click", (e) => {
 });
 
 /* ===================== НАВИГАЦИЯ ===================== */
+const MENU = 8;
 let currentSlide = 0, photoUnlocked = false;
-const slides = [0, 1, 2, 3, 4, 5, 6].map(i => document.getElementById("slide" + i));
+const slides = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => document.getElementById("slide" + i));
 
 function updateNav() {
-  prevBtn.disabled = currentSlide === 0;
-  nextBtn.disabled = !isBloomed || currentSlide === slides.length - 1 || (currentSlide === 1 && !photoUnlocked);
+  menuBtn.hidden = !isBloomed || currentSlide === MENU;
   if (!isBloomed) navStatus.textContent = "Сначала раскрой цветок 🌸";
-  else if (currentSlide === 1 && !photoUnlocked) navStatus.textContent = "2 / 3 • Пройди игру, чтобы открыть фото";
-  else navStatus.textContent = `${currentSlide + 1} / ${slides.length}` + (currentSlide === 0 ? " • Листай дальше →" : "");
+  else if (currentSlide === 1 && !photoUnlocked) navStatus.textContent = "Пройди игру, чтобы открыть фото";
+  else navStatus.textContent = currentSlide === MENU ? "Выбирай, куда пойдём 🤍" : "";
 }
 
 function goToSlide(index) {
   if (index < 0 || index >= slides.length) return;
   if (!isBloomed && index > 0) return;
-  if (index >= 2 && !photoUnlocked) return;
+  if (index === 2 && !photoUnlocked) return;
   slides.forEach((s, i) => {
     s.classList.remove("active", "prev-out");
-    if (i === index) s.classList.add("active"); else if (i < index) s.classList.add("prev-out");
+    if (i === index) s.classList.add("active");
   });
   currentSlide = index;
   updateNav();
+  document.dispatchEvent(new CustomEvent("slidechange", { detail: index }));
 }
-prevBtn.addEventListener("click", () => goToSlide(currentSlide - 1));
-nextBtn.addEventListener("click", () => goToSlide(currentSlide + 1));
+menuBtn.addEventListener("click", () => goToSlide(MENU));
 updateNav();
 
 /* ===================== ТАЙМЕР ДО НОВОГО ПОСЛАНИЯ ===================== */

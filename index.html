@@ -97,7 +97,7 @@
   <section class="slide" id="slide5">
     <div class="list-page">
       <div class="moments-title">🌠 Сделаем вместе</div>
-      <div class="wish-note" id="bucketCount"></div>
+      <div class="wish-note"><span id="bucketCount"></span> <span id="bucketSync"></span></div>
       <div class="progress"><div id="bucketBar"></div></div>
       <div class="wheel-cats" id="bucketCats"></div>
       <div class="list-scroll" id="bucketList"></div>
@@ -111,6 +111,24 @@
       <div class="wish-note" id="goalCount"></div>
       <div class="list-scroll" id="goalList"></div>
     </div>
+  </section>
+
+  <section class="slide" id="slide7">
+    <div class="chest-page">
+      <div class="moments-title">🎁 Сундук дня</div>
+      <div class="chest-stage">
+        <div class="chest-rays"></div>
+        <div class="chest-card" id="chestCard"></div>
+        <button class="chest" id="chest" aria-label="Открыть сундук">
+          <span class="chest-lid"></span><span class="chest-body"></span><span class="chest-lock">💗</span>
+        </button>
+      </div>
+      <div class="wish-note" id="chestHint" aria-live="polite">Нажми на сундук ✨</div>
+    </div>
+  </section>
+
+  <section class="slide" id="slide8">
+    <nav class="menu-grid" id="menuGrid"></nav>
   </section>
 </main>
 
@@ -128,9 +146,8 @@
 </div>
 
 <footer>
-  <button class="nav-btn" id="prevBtn" disabled aria-label="Назад">←</button>
+  <button class="menu-btn" id="menuBtn" hidden>🏠 Меню</button>
   <div class="nav-status" id="navStatus">Сначала раскрой цветок 🌸</div>
-  <button class="nav-btn" id="nextBtn" disabled aria-label="Дальше">→</button>
 </footer>
 
 <script>
@@ -151,5 +168,7 @@ window.addEventListener("error", function (e) {
 <script src="js/extras.js"></script>
 <script src="js/lists.js"></script>
 <script src="js/together.js"></script>
+<script src="js/chest.js"></script>
+<script src="js/menu.js"></script>
 </body>
 </html>

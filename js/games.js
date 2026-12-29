@@ -232,7 +232,7 @@ function renderMaze() {
   }
 }
 
-function unlockPhoto() { photoUnlocked = true; updateNav(); }
+function unlockPhoto() { photoUnlocked = true; store("kat_game", TODAY_KEY); updateNav(); }
 
 function winGame(auto) {
   mazeWon = true; stopTimers();
@@ -296,9 +296,6 @@ document.addEventListener("keydown", (e) => {
   if (currentSlide === 1) {
     const map = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", w: "up", s: "down", a: "left", d: "right", W: "up", S: "down", A: "left", D: "right" };
     if (map[k]) { e.preventDefault(); moveKabanyeze(...DIRS[map[k]]); }
-  } else {
-    if (k === "ArrowRight") goToSlide(currentSlide + 1);
-    if (k === "ArrowLeft") goToSlide(currentSlide - 1);
   }
 });
 

@@ -27,6 +27,7 @@
         if (ticked.has(wish)) ticked.delete(wish);
         else { ticked.add(wish); spawnParticles(e.clientX, e.clientY, ["✅", "💖", "✨"]); }
         store("kat_bucket", JSON.stringify([...ticked]));
+        pending[wish] = ticked.has(wish); savePending(); sync();
         send.textContent = "Прислать ему новые галочки 💌";
         paint(); progress();
       };
@@ -45,6 +46,49 @@
     };
     cats.appendChild(b);
   });
+  /* общие галочки: хранятся в твоём скрипте Google, здесь копия на случай отсутствия связи */
+  const syncNote = document.getElementById("bucketSync");
+  let pending = {};
+  try { pending = JSON.parse(store("kat_bucket_pending") || "{}"); } catch (e) {}
+  if (!store("kat_bucket_synced")) ticked.forEach(w => { pending[w] = true; });
+  const getRemote = () => fetch(SEND_URL + "?t=" + Date.now(), { cache: "no-store" })
+    .then(r => r.json())
+    .then(d => { if (d.v !== 2 || !Array.isArray(d.done)) throw new Error("old script"); return new Set(d.done); });
+  const settle = remote => Object.keys(pending).forEach(w => { if (remote.has(w) === pending[w]) delete pending[w]; });
+  const savePending = () => store("kat_bucket_pending", JSON.stringify(pending));
+  let syncing = false, again = false;
+  async function sync() {
+    if (PREVIEW) return;
+    if (syncing) { again = true; return; }
+    syncing = true;
+    try {
+      let remote = await getRemote();
+      settle(remote);
+      const ops = Object.entries(pending).slice(0, 200);
+      if (ops.length) {
+        await fetch(SEND_URL, { method: "POST", mode: "no-cors", body: "SYNC:" + JSON.stringify(ops) });
+        remote = await getRemote();
+        settle(remote);
+      }
+      ticked.clear();
+      remote.forEach(w => ticked.add(w));
+      Object.entries(pending).forEach(([w, on]) => { if (on) ticked.add(w); else ticked.delete(w); });
+      store("kat_bucket", JSON.stringify([...ticked]));
+      store("kat_bucket_synced", "1");
+      savePending();
+      syncNote.textContent = Object.keys(pending).length ? "• сохраняется…" : "• ☁️ сохранено";
+      const top = list.scrollTop;
+      progress(); render(); list.scrollTop = top;
+    } catch (e) {
+      savePending();
+      syncNote.textContent = "• 📱 пока только на этом телефоне";
+    }
+    syncing = false;
+    if (again) { again = false; sync(); }
+  }
+  document.addEventListener("slidechange", e => { if (e.detail === 5) sync(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) sync(); });
+
   send.onclick = () => {
     const fresh = [...ticked].filter(w => !sent.has(w)).slice(0, 20);
     if (!fresh.length) { send.textContent = "Новых галочек пока нет 🤍"; return; }
@@ -53,7 +97,7 @@
       store("kat_bucket_sent", JSON.stringify([...sent]));
     });
   };
-  progress(); render();
+  progress(); render(); sync();
 })();
 
 (function setupGoals() {
