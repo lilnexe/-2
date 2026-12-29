@@ -201,7 +201,7 @@ heartBtn.addEventListener("click", (e) => {
 /* ===================== НАВИГАЦИЯ ===================== */
 const MENU = 8;
 let currentSlide = 0, photoUnlocked = false;
-const slides = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => document.getElementById("slide" + i));
+const slides = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => document.getElementById("slide" + i));
 
 function updateNav() {
   menuBtn.hidden = !isBloomed || currentSlide === MENU;
