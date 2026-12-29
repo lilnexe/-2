@@ -272,3 +272,8 @@ button:disabled, .nav-btn:disabled { filter: grayscale(.45); opacity: .42 !impor
 }
 .music-controls button:hover { filter:brightness(1.16); transform:translateY(-1px); }
 @media (max-width:600px) { .music-frame { height:210px; } }
+
+/* Компактный аудиоплеер Яндекс Музыки: без видеокадра */
+.music-frame { display:block; width:100%; max-width:560px; height:110px; margin:10px auto; border:0; border-radius:12px; background:#17131f; }
+.music-yandex-link { display:inline-block; margin-top:8px; color:#ffd2e6; text-decoration:underline; font-weight:700; }
+@media (max-width:600px) { .music-frame { height:110px; } }

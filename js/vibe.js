@@ -32,30 +32,31 @@
   set("vibeDate",new Intl.DateTimeFormat("ru-RU",{timeZone:"Europe/Moscow",day:"numeric",month:"long"}).format(new Date()));
   set("vibeEmoji",vibe[0]); set("vibeName",vibe[1]); set("vibeDescription",vibe[2]);
 
-  // Используются проверенные официальные клипы группы «Сплин».
+  // Компактный аудиоплеер Яндекс Музыки: только звук, без видеороликов.
+  // ID треков и альбомов соответствуют каталогу Яндекс Музыки.
   const tracks = [
-    ["Моя любовь", "43ScNT79o50"],
-    ["Романс", "29lSd5ucOOI"]
+    { name: "Романс", track: "34139530", album: "60060" },
+    { name: "Моё сердце", track: "34084451", album: "4181557" },
+    { name: "Выхода нет", track: "39089632", album: "60058" }
   ];
   let trackIndex = seed % tracks.length;
   const host = document.getElementById("postcardMusic");
   function renderMusic() {
     if (!host) return;
-    const [name, id] = tracks[trackIndex];
+    const track = tracks[trackIndex];
+    const yandexTrackUrl = `https://music.yandex.ru/album/${track.album}/track/${track.track}`;
     host.innerHTML = `
       <div class="music-panel">
-        <div class="music-title">Музыка для этой открытки — «${name}», Сплин</div>
-        <div class="music-frame-wrap">
-          <iframe class="music-frame" title="Сплин — ${name}"
-            src="https://www.youtube-nocookie.com/embed/${id}?playsinline=1&rel=0"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-        </div>
+        <div class="music-title">Фоновая музыка — «${track.name}», Сплин</div>
+        <iframe class="music-frame" title="Аудиоплеер Яндекс Музыки: Сплин — ${track.name}"
+          src="https://music.yandex.ru/iframe/#track/${track.track}/${track.album}/black/hide/cover/"
+          allow="autoplay; encrypted-media" loading="lazy"></iframe>
         <div class="music-controls">
           <button type="button" id="musicPrev">Предыдущая песня</button>
           <button type="button" id="musicNext">Следующая песня</button>
         </div>
-        <div class="vibe-footnote">Нажми ▶ прямо на видеоплеере. Автозапуск может блокироваться браузером.</div>
+        <div class="vibe-footnote">Нажми ▶ в аудиоплеере. После переключения песни её нужно запустить отдельно.</div>
+        <a class="music-yandex-link" href="${yandexTrackUrl}" target="_blank" rel="noopener noreferrer">Открыть трек в Яндекс Музыке</a>
       </div>`;
     host.querySelector("#musicPrev").addEventListener("click", () => {
       trackIndex = (trackIndex + tracks.length - 1) % tracks.length;
