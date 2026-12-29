@@ -32,31 +32,52 @@
   set("vibeDate",new Intl.DateTimeFormat("ru-RU",{timeZone:"Europe/Moscow",day:"numeric",month:"long"}).format(new Date()));
   set("vibeEmoji",vibe[0]); set("vibeName",vibe[1]); set("vibeDescription",vibe[2]);
 
-  // Компактный аудиоплеер Яндекс Музыки: только звук, без видеороликов.
-  // ID треков и альбомов соответствуют каталогу Яндекс Музыки.
+  // Музыкальная подборка: проверенные в каталоге Яндекс Музыки треки Сплина.
   const tracks = [
-    { name: "Романс", track: "34139530", album: "60060" },
-    { name: "Моё сердце", track: "34084451", album: "4181557" },
-    { name: "Выхода нет", track: "39089632", album: "60058" }
+    { name: "Романс", artist: "Сплин", track: "34139530", album: "60060" },
+    { name: "Моё сердце", artist: "Сплин", track: "34084451", album: "4181557" },
+    { name: "Выхода нет", artist: "Сплин", track: "39089632", album: "60058" },
+    { name: "Орбит без сахара", artist: "Сплин", track: "492231", album: "52263" },
+    { name: "Феллини", artist: "Сплин", track: "34084454", album: "4181557" },
+    { name: "Династия", artist: "MEDKID & VILIAN", search: "Династия MEDKID VILIAN" }
+  ];
+  const moreSplin = [
+    "Линия жизни", "Танцуй!", "Весь этот бред", "Дочь самурая", "Мы сидели и курили",
+    "Бонни и Клайд", "Остаёмся зимовать", "Пластмассовая жизнь", "Новые люди",
+    "Скажи", "Моя любовь", "Звезда рок-н-ролла", "Пой мне ещё", "Лабиринт",
+    "Тепло родного дома", "Когда пройдёт 100 лет", "Дыши легко", "Письмо",
+    "Вниз головой", "Ковчег", "Прочь из моей головы", "Шато Марго"
   ];
   let trackIndex = seed % tracks.length;
   const host = document.getElementById("postcardMusic");
   function renderMusic() {
     if (!host) return;
     const track = tracks[trackIndex];
-    const yandexTrackUrl = `https://music.yandex.ru/album/${track.album}/track/${track.track}`;
+    const isSearch = Boolean(track.search);
+    const yandexTrackUrl = isSearch
+      ? `https://music.yandex.ru/search?text=${encodeURIComponent(track.search)}`
+      : `https://music.yandex.ru/album/${track.album}/track/${track.track}`;
     host.innerHTML = `
       <div class="music-panel">
-        <div class="music-title">Фоновая музыка — «${track.name}», Сплин</div>
-        <iframe class="music-frame" title="Аудиоплеер Яндекс Музыки: Сплин — ${track.name}"
-          src="https://music.yandex.ru/iframe/#track/${track.track}/${track.album}/black/hide/cover/"
-          allow="autoplay; encrypted-media" loading="lazy"></iframe>
+        <div class="music-title">Музыка — «${track.name}», ${track.artist}</div>
+        ${isSearch ? `
+          <div class="music-search-note">Открой трек в Яндекс Музыке и запусти воспроизведение.</div>
+        ` : `
+          <iframe class="music-frame" title="Аудиоплеер Яндекс Музыки: ${track.artist} — ${track.name}"
+            src="https://music.yandex.ru/iframe/#track/${track.track}/${track.album}/black/hide/cover/"
+            allow="autoplay; encrypted-media" loading="lazy"></iframe>
+        `}
         <div class="music-controls">
           <button type="button" id="musicPrev">Предыдущая песня</button>
           <button type="button" id="musicNext">Следующая песня</button>
         </div>
-        <div class="vibe-footnote">Нажми ▶ в аудиоплеере. После переключения песни её нужно запустить отдельно.</div>
-        <a class="music-yandex-link" href="${yandexTrackUrl}" target="_blank" rel="noopener noreferrer">Открыть трек в Яндекс Музыке</a>
+        <div class="vibe-footnote">${isSearch ? "Эта композиция открывается через поиск Яндекс Музыки." : "После переключения запусти новую песню кнопкой Play в плеере."}</div>
+        <a class="music-yandex-link" href="${yandexTrackUrl}" target="_blank" rel="noopener noreferrer">${isSearch ? "Найти «Династию» в Яндекс Музыке" : "Открыть трек в Яндекс Музыке"}</a>
+        <details class="music-more">
+          <summary>Ещё песни Сплина</summary>
+          <div class="music-more-list">${moreSplin.map(name => `<a href="https://music.yandex.ru/search?text=${encodeURIComponent("Сплин " + name)}" target="_blank" rel="noopener noreferrer">${name}</a>`).join("")}</div>
+          <a class="music-artist-link" href="https://music.yandex.ru/artist/161243" target="_blank" rel="noopener noreferrer">Вся дискография Сплина в Яндекс Музыке</a>
+        </details>
       </div>`;
     host.querySelector("#musicPrev").addEventListener("click", () => {
       trackIndex = (trackIndex + tracks.length - 1) % tracks.length;

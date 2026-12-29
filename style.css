@@ -277,3 +277,19 @@ button:disabled, .nav-btn:disabled { filter: grayscale(.45); opacity: .42 !impor
 .music-frame { display:block; width:100%; max-width:560px; height:110px; margin:10px auto; border:0; border-radius:12px; background:#17131f; }
 .music-yandex-link { display:inline-block; margin-top:8px; color:#ffd2e6; text-decoration:underline; font-weight:700; }
 @media (max-width:600px) { .music-frame { height:110px; } }
+
+
+/* Дополнительные элементы музыкальной подборки и фотосундука */
+.music-search-note { padding: 12px; border-radius: 12px; background: rgba(255,255,255,.08); color: #f4eaf3; }
+.music-more { margin-top: 12px; text-align: left; color: #f4eaf3; }
+.music-more summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
+.music-more-list { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 7px 12px; padding: 8px 0 12px; }
+.music-more-list a, .music-artist-link { color: #f6cde5; text-decoration: underline; font-size: .9rem; }
+.music-artist-link { display: inline-block; margin: 8px 0; }
+.chest-card img { display: block; width: min(78vw, 390px); max-height: 290px; object-fit: cover; border-radius: 16px; }
+.chest-photo-caption { margin-top: 9px; color: #fff0f8; font-weight: 600; text-align: center; }
+.chest-photo-credit { display: block; margin-top: 4px; color: #e8c5da; font-size: .72rem; text-align: center; text-decoration: underline; }
+.chest-photo-error { padding: 20px; color: #fff; text-align: center; }
+@media (max-width: 420px) { .music-more-list { grid-template-columns: 1fr; } }
+
+.chest-card a { pointer-events: auto; }
