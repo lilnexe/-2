@@ -1,107 +1,96 @@
-/* Ежедневный вайб и музыкальная открытка */
-(() => {
-  const themes = [
-    ["#32172b","#111326","rgba(164,55,112,.24)"],
-    ["#241b42","#171326","rgba(115,79,180,.22)"],
-    ["#15352f","#101b2c","rgba(54,142,119,.20)"],
-    ["#40251d","#1b1426","rgba(190,105,58,.20)"],
-    ["#173149","#17152e","rgba(65,129,180,.22)"],
-    ["#3b1b2b","#19152e","rgba(177,64,116,.22)"],
-    ["#29351d","#171c2b","rgba(121,151,64,.18)"]
-  ];
-  const vibes = [
-    ["☀️","Солнышко","Тёплый, светлый вайб. Рядом с тобой даже обычный день становится лучше."],
-    ["🦋","Лёгкость","Немного волшебства, свободы и приятных неожиданностей."],
-    ["🌷","Нежность","Мягкое настроение, забота и уют в каждой мелочи."],
-    ["✨","Искра","Сегодня ты — маленькое чудо, которое невозможно не заметить."],
-    ["🐈","Уютный хаос","Милая загадка: то спокойствие, то внезапное приключение."],
-    ["🌙","Мечтательница","Тихий, красивый вайб человека с целой вселенной внутри."],
-    ["🍓","Сладкое настроение","Яркость, очарование и желание радоваться мелочам."],
-    ["🌈","Радуга","Ты умеешь добавлять красок даже в самый обычный день."],
-    ["🪻","Спокойствие","Нежный и гармоничный вайб. Сегодня всё может идти своим темпом."],
-    ["🔥","Огонёк","Энергия, характер и настроение, которое заряжает окружающих."]
-  ];
-  const parts = new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Moscow",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
-  const seed = Number(parts.replaceAll("-",""));
-  const theme = themes[seed % themes.length];
-  document.documentElement.style.setProperty("--daily-bg-a",theme[0]);
-  document.documentElement.style.setProperty("--daily-bg-b",theme[1]);
-  document.documentElement.style.setProperty("--daily-glow",theme[2]);
-  const vibe = vibes[(seed * 7) % vibes.length];
-  const set = (id,value) => { const el=document.getElementById(id); if(el) el.textContent=value; };
-  set("vibeDate",new Intl.DateTimeFormat("ru-RU",{timeZone:"Europe/Moscow",day:"numeric",month:"long"}).format(new Date()));
-  set("vibeEmoji",vibe[0]); set("vibeName",vibe[1]); set("vibeDescription",vibe[2]);
-
-  // Музыкальная подборка: проверенные в каталоге Яндекс Музыки треки Сплина.
-  const tracks = [
-    { name: "Романс", artist: "Сплин", track: "34139530", album: "60060" },
-    { name: "Моё сердце", artist: "Сплин", track: "34084451", album: "4181557" },
-    { name: "Выхода нет", artist: "Сплин", track: "39089632", album: "60058" },
-    { name: "Орбит без сахара", artist: "Сплин", track: "492231", album: "52263" },
-    { name: "Феллини", artist: "Сплин", track: "34084454", album: "4181557" },
-    { name: "Династия", artist: "MEDKID & VILIAN", search: "Династия MEDKID VILIAN" }
-  ];
-  const moreSplin = [
-    "Линия жизни", "Танцуй!", "Весь этот бред", "Дочь самурая", "Мы сидели и курили",
-    "Бонни и Клайд", "Остаёмся зимовать", "Пластмассовая жизнь", "Новые люди",
-    "Скажи", "Моя любовь", "Звезда рок-н-ролла", "Пой мне ещё", "Лабиринт",
-    "Тепло родного дома", "Когда пройдёт 100 лет", "Дыши легко", "Письмо",
-    "Вниз головой", "Ковчег", "Прочь из моей головы", "Шато Марго"
-  ];
-  let trackIndex = seed % tracks.length;
-  let userInteracted = false;
-  const host = document.getElementById("postcardMusic");
-  function renderMusic() {
-    if (!host) return;
-    const track = tracks[trackIndex];
-    const isSearch = Boolean(track.search);
-    const yandexTrackUrl = isSearch
-      ? `https://music.yandex.ru/search?text=${encodeURIComponent(track.search)}`
-      : `https://music.yandex.ru/album/${track.album}/track/${track.track}`;
-    host.innerHTML = `
-      <div class="music-panel">
-        <div class="music-title">Музыка — «${track.name}», ${track.artist}</div>
-        ${isSearch ? `
-          <div class="music-search-note">Открой трек в Яндекс Музыке и запусти воспроизведение.</div>
-        ` : userInteracted ? `
-          <iframe class="music-frame" title="Аудиоплеер Яндекс Музыки: ${track.artist} — ${track.name}"
-            src="https://music.yandex.ru/iframe/#track/${track.track}/${track.album}/black/hide/cover/?autoplay=1"
-            allow="autoplay; encrypted-media" allowfullscreen></iframe>
-        ` : `
-          <button type="button" class="music-start" id="musicStart">Включить музыку</button>
-        `}
-        <div class="music-controls">
-          <button type="button" id="musicPrev">Предыдущая песня</button>
-          <button type="button" id="musicNext">Следующая песня</button>
-        </div>
-        <div class="vibe-footnote">${isSearch ? "Эта композиция открывается через поиск Яндекс Музыки." : userInteracted ? "Плеер запускается автоматически после первого действия на странице." : "Браузер запрещает звук до первого действия. Нажми «Включить музыку» один раз — дальше плеер будет запускаться сам при переключении песен."}</div>
-        <a class="music-yandex-link" href="${yandexTrackUrl}" target="_blank" rel="noopener noreferrer">${isSearch ? "Найти «Династию» в Яндекс Музыке" : "Открыть трек в Яндекс Музыке"}</a>
-        <details class="music-more">
-          <summary>Ещё песни Сплина</summary>
-          <div class="music-more-list">${moreSplin.map(name => `<a href="https://music.yandex.ru/search?text=${encodeURIComponent("Сплин " + name)}" target="_blank" rel="noopener noreferrer">${name}</a>`).join("")}</div>
-          <a class="music-artist-link" href="https://music.yandex.ru/artist/161243" target="_blank" rel="noopener noreferrer">Вся дискография Сплина в Яндекс Музыке</a>
-        </details>
-      </div>`;
-    const startButton = host.querySelector("#musicStart");
-    if (startButton) startButton.addEventListener("click", () => { userInteracted = true; renderMusic(); });
-    host.querySelector("#musicPrev").addEventListener("click", () => {
-      trackIndex = (trackIndex + tracks.length - 1) % tracks.length;
-      renderMusic();
-    });
-    host.querySelector("#musicNext").addEventListener("click", () => {
-      trackIndex = (trackIndex + 1) % tracks.length;
-      renderMusic();
-    });
+/* КАКОЕ ТЫ ЭМОДЗИ ПО ВАЙБУ: новое каждый день */
+const VIBES = [
+  ["🦦","Выдра-обнимашка","Хочется держаться за лапку и никуда не отпускать."],
+  ["🐈","Кошка с характером","Сама придёт, сама уйдёт, но гладить обязательно."],
+  ["🥐","Свежий круассан","Тёплая, мягкая и очень аппетитная."],
+  ["🐹","Хомяк-запасливый","Вкусняшки спрятаны. Где, не скажет."],
+  ["🌷","Тюльпан","Нежная и красивая без всяких усилий."],
+  ["🦝","Енот-полуночник","Спать? Нет. Шариться в холодильнике? Да."],
+  ["🐼","Панда-ленивец","План на день: лежать красиво."],
+  ["🔥","Огонёк","Сегодня лучше не спорить. Просто соглашаться."],
+  ["🍓","Клубничка","Сладкая, яркая и чуть с кислинкой."],
+  ["🐸","Задумчивая лягушка","Смотрит в одну точку и решает судьбы мира."],
+  ["🦢","Лебедь","Грация. Даже когда споткнулась."],
+  ["🐺","Волчица","Одна, гордая. Но пиццу всё-таки закажи."],
+  ["🧸","Плюшевый мишка","Срочно требуется обнять."],
+  ["🌪","Маленький ураган","Успеет всё, включая то, что не просили."],
+  ["🐧","Деловой пингвин","Важно ходит и делает вид, что всё под контролем."],
+  ["🍩","Пончик","Вся в глазури и хорошем настроении."],
+  ["🦊","Хитрая лиса","Что-то задумала. Будьте начеку."],
+  ["🌙","Лунный зайчик","Мечтает, вздыхает и красиво молчит."],
+  ["🐝","Пчёлка","Жужжит по делам и может укусить."],
+  ["🥑","Модное авокадо","Стильная и внутри с сюрпризом."],
+  ["🦄","Единорог","Таких больше не выпускают."],
+  ["🐙","Осьминожка","Восемь дел сразу, и все недоделаны."],
+  ["🍕","Пицца","Все её хотят. Особенно один человек."],
+  ["🐢","Черепашка","Не опаздывает, а создаёт интригу."],
+  ["⚡","Молния","Бодрая подозрительно с самого утра."],
+  ["🦥","Ленивец","Уведомления увидит завтра. Возможно."],
+  ["🐇","Зайка","Пушистая тревожка, которой нужна морковка и внимание."],
+  ["👑","Королева","Желания исполнять немедленно."],
+  ["☁️","Облачко","Мягкая, тихая, возможны осадки в виде капризов."],
+  ["🐗","Кабаньеза","Высшая форма вайба. Ест, спит, прекрасна."],
+  ["🌻","Подсолнух","Тянется к теплу и сама им светит."],
+  ["🐡","Рыба-ёж","Надулась. Лечится шоколадкой."],
+  ["🎀","Бантик","Милота уровня «невозможно сердиться»."],
+  ["🦉","Мудрая сова","Даст совет, который сама не выполнит."],
+  ["🫠","Растаявшая","Устала так, что стала лужицей. Очень симпатичной."],
+  ["🐥","Цыплёнок","Маленькая, громкая, требует кушать."],
+  ["💎","Бриллиант","Блестит и цену себе знает."],
+  ["🍵","Чай с мёдом","Рядом с тобой всё проходит."],
+  ["🐬","Дельфинчик","Игривая и подозрительно умная."],
+  ["🍄","Грибочек","Сидит тихо в пледе и растёт."]
+];
+function vibeSeenToday() { return store("kat_vibe") === TODAY_KEY; }
+(function setupVibe() {
+  const $ = id => document.getElementById(id);
+  const reel = $("vibeReel"), go = $("vibeGo");
+  const todayIndex = (DAY_IDX * 7) % VIBES.length;
+  const [emoji, name, text] = VIBES[todayIndex];
+  const rnd = mulberry32(DAY_IDX * 131 + 9);
+  const stats = ["Милота", "Вредность", "Сонливость", "Хочет кушать", "Скучает по нему"]
+    .map((label, i) => [label, i === 0 || i === 4 ? 100 + Math.floor(rnd() * 900) % 101 : Math.floor(rnd() * 101)]);
+  const ADVICE = ["съешь что-нибудь вкусное", "напиши ему первой", "ляг спать пораньше", "надень самое удобное", "потребуй комплимент",
+    "сделай селфи, сегодня ты хороша", "выпей воды", "не спорь с Кабаньезой", "включи любимую песню", "разреши себе полениться"];
+  const his = VIBES[(DAY_IDX * 11 + 5) % VIBES.length];
+  let album = [];
+  try { album = JSON.parse(store("kat_vibes") || "[]"); } catch (e) {}
+  function paintAlbum() {
+    $("vibeCount").textContent = `Коллекция вайбов: ${album.length} из ${VIBES.length}`;
+    $("vibeAlbum").textContent = album.map(i => VIBES[i][0]).join(" ");
   }
-  // Открываем музыкальный блок вместе с открыткой, а не только при отдельном
-  // нажатии на сердечко: цветок может показать открытку автоматически.
-  const card = document.getElementById("loveCard");
-  if (card && host) {
-    const observer = new MutationObserver(() => {
-      if (card.classList.contains("visible") && !host.querySelector("iframe") && !host.querySelector(".music-start")) renderMusic();
+  function reveal() {
+    reel.textContent = emoji;
+    reel.classList.remove("spin"); reel.classList.add("pop");
+    go.hidden = true; $("vibeResult").hidden = false;
+    $("vibeName").textContent = "Сегодня ты: " + name;
+    $("vibeText").textContent = text;
+    const box = $("vibeStats"); box.textContent = "";
+    stats.forEach(([label, value]) => {
+      const row = document.createElement("div"); row.className = "stat";
+      const l = document.createElement("span"), bar = document.createElement("div"), fill = document.createElement("i"), v = document.createElement("span");
+      l.textContent = label; v.textContent = value + "%"; bar.appendChild(fill); row.append(l, bar, v); box.appendChild(row);
+      setTimeout(() => { fill.style.width = Math.min(value, 100) + "%"; }, 100);
     });
-    observer.observe(card, { attributes: true, attributeFilter: ["class"] });
-    if (card.classList.contains("visible")) renderMusic();
+    $("vibeAdvice").textContent = "💡 Совет дня: " + ADVICE[Math.floor(rnd() * ADVICE.length)];
+    $("vibePair").textContent = `💞 Он сегодня ${his[0]} «${his[1]}». Совместимость: ${100 + DAY_IDX % 7 * 100}%`;
+    if (!album.includes(todayIndex)) { album.push(todayIndex); store("kat_vibes", JSON.stringify(album)); }
+    store("kat_vibe", TODAY_KEY);
+    paintAlbum();
   }
-  document.addEventListener("slidechange",e=>{ if(e.detail===9) { /* daily page already populated */ } });
+  go.onclick = () => {
+    go.disabled = true; reel.classList.add("spin");
+    let n = 0;
+    const tick = () => {
+      reel.textContent = VIBES[Math.floor(Math.random() * VIBES.length)][0];
+      if (++n < 26) return setTimeout(tick, 50 + n * n * 0.35);
+      reveal();
+      if (navigator.vibrate) navigator.vibrate([40, 40, 80]);
+      if (currentSlide === 9) spawnParticles(window.innerWidth / 2, window.innerHeight * 0.4, [emoji, "✨", "💖"]);
+    };
+    tick();
+  };
+  $("vibeSend").onclick = () => sendToHim(`🔮 Мой вайб сегодня: ${emoji} ${name}`, $("vibeSend"));
+  paintAlbum();
+  if (vibeSeenToday()) reveal();
 })();

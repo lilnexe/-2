@@ -8,6 +8,8 @@
 </head>
 <body>
 
+<div id="bg" aria-hidden="true"></div>
+
 <div id="loader"><div class="spinner"></div><div>Загрузка...</div></div>
 
 <header>
@@ -30,7 +32,6 @@
       <div class="love-card-tag" id="loveCardTag">Послание на сегодня</div>
       <div class="love-card-text" id="loveCardText"></div>
       <div class="next-timer" id="nextTimer"></div>
-      <div class="postcard-music" id="postcardMusic"></div>
     </div>
   </section>
 
@@ -133,13 +134,55 @@
   </section>
 
   <section class="slide" id="slide9">
-    <div class="vibe-card">
+    <div class="vibe-page">
       <div class="moments-title">Какое ты эмодзи по вайбу?</div>
-      <div class="vibe-date" id="vibeDate"></div>
-      <div class="vibe-emoji" id="vibeEmoji" aria-live="polite"></div>
-      <div class="vibe-name" id="vibeName"></div>
-      <div class="vibe-description" id="vibeDescription"></div>
-      <div class="vibe-footnote">Завтра будет новый вайб</div>
+      <div class="vibe-reel" id="vibeReel">❔</div>
+      <button class="wheel-btn" id="vibeGo">Узнать мой вайб 🔮</button>
+      <div id="vibeResult" hidden>
+        <div class="vibe-name" id="vibeName"></div>
+        <div class="vibe-text" id="vibeText"></div>
+        <div id="vibeStats"></div>
+        <div class="vibe-advice" id="vibeAdvice"></div>
+        <div class="vibe-pair" id="vibePair"></div>
+        <button class="wheel-btn" id="vibeSend">Показать ему 💌</button>
+      </div>
+      <div class="wish-note" id="vibeCount"></div>
+      <div class="vibe-album" id="vibeAlbum"></div>
+    </div>
+  </section>
+
+  <section class="slide" id="slide10">
+    <div class="catch-page">
+      <div class="moments-title">🐗 Лови вкусняшки</div>
+      <div class="catch-hud"><span id="catchScore">⭐ 0</span><span id="catchLives">❤️❤️❤️</span><span id="catchTime">⏳ 40</span></div>
+      <div class="catch-field" id="catchField">
+        <div class="catch-kab" id="catchKab">🐗</div>
+        <div class="catch-over" id="catchOver">
+          <div id="catchMsg">Води пальцем и лови 🍕🍩💖<br>Перчик 🌶️ не трогай!</div>
+          <button class="wheel-btn" id="catchStart">Играть</button>
+          <button class="wheel-btn ghost" id="catchSend" hidden>Похвастаться ему 💌</button>
+        </div>
+      </div>
+      <div class="wish-note" id="catchBest"></div>
+    </div>
+  </section>
+
+  <section class="slide" id="slide11">
+    <div class="ball-page">
+      <div class="moments-title">🎱 Шар судьбы Кабаньезы</div>
+      <div class="wish-note">Задай вопрос на «да» или «нет» и нажми на шар</div>
+      <button class="ball" id="ball"><span id="ballText">🐗</span></button>
+      <div class="wish-note">Кабаньеза не несёт ответственности за свои пророчества</div>
+    </div>
+  </section>
+
+  <section class="slide" id="slide12">
+    <div class="bubble-page">
+      <div class="moments-title">🫧 Антистресс-пупырка</div>
+      <div class="wish-note" id="bubbleCount"></div>
+      <div class="bubbles" id="bubbles"></div>
+      <div class="bubble-msg" id="bubbleMsg" aria-live="polite">В некоторых пузырях что-то спрятано…</div>
+      <button class="wheel-btn" id="bubbleNew">Новый лист 🔄</button>
     </div>
   </section>
 </main>
@@ -160,6 +203,12 @@
 <footer>
   <button class="menu-btn" id="menuBtn" hidden>🏠 Меню</button>
   <div class="nav-status" id="navStatus">Сначала раскрой цветок 🌸</div>
+  <div class="player" id="player" hidden>
+    <button id="trackPrev" aria-label="Предыдущий трек">⏮</button>
+    <button id="trackPlay" aria-label="Пауза или играть">▶</button>
+    <button id="trackNext" aria-label="Следующий трек">⏭</button>
+    <span id="trackName"></span>
+  </div>
 </footer>
 
 <script>
@@ -181,7 +230,10 @@ window.addEventListener("error", function (e) {
 <script src="js/lists.js"></script>
 <script src="js/together.js"></script>
 <script src="js/chest.js"></script>
-<script src="js/menu.js"></script>
 <script src="js/vibe.js"></script>
+<script src="js/fun.js"></script>
+<script src="js/music.js"></script>
+<script src="js/background.js"></script>
+<script src="js/menu.js"></script>
 </body>
 </html>

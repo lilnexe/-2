@@ -1,4 +1,4 @@
-/* СУНДУК ДНЯ: случайная фотография милой пары животных */
+/* СУНДУК ДНЯ: свои картинки клади в папку chest, они выпадают первыми */
 const CHEST_PHOTOS = [
   { id: "cats-blanket", title: "Кошачья нежность", url: "https://images.unsplash.com/photo-1655776624623-2da32c271a48?auto=format&fit=crop&fm=jpg&q=85&w=1400", credit: "Griffin Taylor / Unsplash", source: "https://unsplash.com/photos/two-cats-cuddling-on-a-blanket-Ln72daSueik" },
   { id: "dogs-blanket", title: "Уютная собачья парочка", url: "https://images.unsplash.com/photo-1771338790656-37f8500cd175?auto=format&fit=crop&fm=jpg&q=85&w=1400", credit: "Christopher Moran / Unsplash", source: "https://unsplash.com/photos/two-dogs-cuddling-on-a-soft-blanket-OGLbSubiERo" },
@@ -16,40 +16,40 @@ function chestOpenedToday() {
   const card = document.getElementById("chestCard"), hint = document.getElementById("chestHint");
   const read = (k, def) => { try { return JSON.parse(store(k)) || def; } catch (e) { return def; } };
 
+  // картинки из папки chest берём у GitHub и запоминаем на случай отсутствия связи
+  const onSite = location.hostname.endsWith(".github.io");
+  const owner = onSite ? location.hostname.split(".")[0] : "lilnexe";
+  const repo = onSite ? location.pathname.split("/")[1] : "-2";
+  const files = fetch(`https://api.github.com/repos/${owner}/${repo}/contents/chest`)
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(list => {
+      const names = list.map(f => f.name).filter(n => /\.(jpe?g|png|gif|webp)$/i.test(n));
+      store("kat_chest_files", JSON.stringify(names));
+      return names;
+    })
+    .catch(() => read("kat_chest_files", []));
+  const PAIRS = ["🐧🐧", "🐱🐱", "🦊🦊", "🐼🐼", "🦦🦦", "🐰🐰"];
+
   function show(item) {
     card.textContent = "";
-    const photo = CHEST_PHOTOS.find(p => p.id === item.id) || item;
-    if (!photo.url) return;
-    const img = document.createElement("img");
-    img.alt = photo.title || "Милая пара животных";
-    img.src = photo.url;
-    img.loading = "eager";
-    img.onerror = () => {
-      img.remove();
-      const fallback = document.createElement("div");
-      fallback.className = "chest-photo-error";
-      fallback.textContent = "Фотография не загрузилась. Попробуй открыть сундук завтра.";
-      card.prepend(fallback);
+    const photo = CHEST_PHOTOS.find(p => p.id === item.id);
+    const src = item.file ? "chest/" + encodeURIComponent(item.file) : photo && photo.url;
+    const emoji = () => {
+      const pair = document.createElement("div");
+      pair.className = "pair"; pair.textContent = PAIRS[DAY_IDX % PAIRS.length];
+      return pair;
     };
-    card.appendChild(img);
-    const caption = document.createElement("div");
-    caption.className = "chest-photo-caption";
-    caption.textContent = photo.title || "Милая пара";
-    card.appendChild(caption);
-    if (photo.source) {
-      const credit = document.createElement("a");
-      credit.className = "chest-photo-credit";
-      credit.href = photo.source;
-      credit.target = "_blank";
-      credit.rel = "noopener noreferrer";
-      credit.textContent = photo.credit || "Источник фотографии";
-      card.appendChild(credit);
-    }
+    if (src) {
+      const img = document.createElement("img");
+      img.alt = "мы?"; img.src = src;
+      img.onerror = () => img.replaceWith(emoji());
+      card.appendChild(img);
+    } else card.appendChild(emoji());
     const we = document.createElement("div");
     we.className = "we"; we.textContent = "мы?";
     card.appendChild(we);
     stage.classList.add("open");
-    hint.textContent = "Следующий сундук завтра";
+    hint.textContent = "Следующий сундук завтра 🤍";
   }
 
   let busy = false;
@@ -59,29 +59,26 @@ function chestOpenedToday() {
     chest.classList.add("shaking");
     hint.textContent = "Что же там…";
     if (navigator.vibrate) navigator.vibrate([30, 80, 30, 80, 30]);
-    setTimeout(() => {
-      let seen = read("kat_chest_seen", []).filter(id => CHEST_PHOTOS.some(p => p.id === id));
-      if (seen.length >= CHEST_PHOTOS.length) seen = [];
-      const fresh = CHEST_PHOTOS.filter(p => !seen.includes(p.id));
+    const wait = new Promise(done => setTimeout(done, 950));
+    const list = Promise.race([files, new Promise(done => setTimeout(() => done(read("kat_chest_files", [])), 3000))]);
+    Promise.all([list, wait]).then(([names]) => {
+      const own = names.map(n => ({ key: n, item: { file: n } }));
+      const web = CHEST_PHOTOS.map(p => ({ key: p.id, item: { id: p.id } }));
+      const all = own.concat(web);
+      let seen = read("kat_chest_seen", []).filter(k => all.some(x => x.key === k));
+      if (seen.length >= all.length) seen = [];
+      let fresh = own.filter(x => !seen.includes(x.key));
+      if (!fresh.length) fresh = all.filter(x => !seen.includes(x.key));
       const pick = fresh[Math.floor(Math.random() * fresh.length)];
-      const item = { id: pick.id };
-      store("kat_chest_seen", JSON.stringify(seen.concat(pick.id)));
-      store("kat_chest", JSON.stringify({ day: TODAY_KEY, item }));
+      store("kat_chest_seen", JSON.stringify(seen.concat(pick.key)));
+      store("kat_chest", JSON.stringify({ day: TODAY_KEY, item: pick.item }));
       chest.classList.remove("shaking");
-      show(pick);
+      show(pick.item);
       const box = stage.getBoundingClientRect();
       if (currentSlide === 7) spawnParticles(box.left + box.width / 2, box.bottom - 120, ["✨", "💖", "⭐", "🌸"]);
       busy = false;
-    }, 950);
+    });
   };
 
-  if (chestOpenedToday()) {
-    const saved = read("kat_chest", {}).item;
-    // Миграция старых версий: вместо сохранённой пары-эмодзи показать фото.
-    if (saved && !saved.id) {
-      store("kat_chest", "{}");
-    } else if (saved) {
-      show(saved);
-    }
-  }
+  if (chestOpenedToday()) show(read("kat_chest", {}).item || {});
 })();

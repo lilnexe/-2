@@ -201,13 +201,13 @@ heartBtn.addEventListener("click", (e) => {
 /* ===================== НАВИГАЦИЯ ===================== */
 const MENU = 8;
 let currentSlide = 0, photoUnlocked = false;
-const slides = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => document.getElementById("slide" + i));
+const slides = Array.from({ length: 13 }, (_, i) => document.getElementById("slide" + i));
 
 function updateNav() {
   menuBtn.hidden = !isBloomed || currentSlide === MENU;
   if (!isBloomed) navStatus.textContent = "Сначала раскрой цветок 🌸";
   else if (currentSlide === 1 && !photoUnlocked) navStatus.textContent = "Пройди игру, чтобы открыть фото";
-  else navStatus.textContent = currentSlide === MENU ? "Выбирай, куда пойдём 🤍" : "";
+  else navStatus.textContent = "";
 }
 
 function goToSlide(index) {

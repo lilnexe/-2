@@ -174,187 +174,55 @@
   .chest-card .we { font-size: 1.5rem; font-weight: 700; padding-top: 2px; }
   .nav-status:empty { display: none; }
 
+  /* фон дня */
+  #bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; transition: filter 1.2s ease; }
+  #bg i { position: absolute; bottom: -8vh; font-style: normal; opacity: 0.22; animation: rise linear infinite; }
+  #bg b { position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%; filter: blur(70px); opacity: 0.32; animation: wander 18s ease-in-out infinite alternate; }
+  @keyframes rise { to { transform: translateY(-120vh) rotate(360deg); } }
+  @keyframes wander { to { transform: translate(18vw, 14vh) scale(1.25); } }
+  header, main, footer, .greet { position: relative; z-index: 1; }
+  footer { z-index: 20; flex-wrap: nowrap; }
 
-/* Ежедневный вайб и меняющиеся фоны */
-:root { --daily-bg-a:#f9dce8; --daily-bg-b:#dcecff; --daily-glow:rgba(255,255,255,.55); }
-body { background: radial-gradient(circle at 18% 15%, var(--daily-glow), transparent 34%), linear-gradient(135deg,var(--daily-bg-a),var(--daily-bg-b)); background-attachment:fixed; transition:background 1.2s ease; }
-body::before { content:""; position:fixed; inset:0; pointer-events:none; z-index:-1; opacity:.34; background-image:radial-gradient(circle at 12% 25%,#fff 0 2px,transparent 3px),radial-gradient(circle at 82% 18%,#fff 0 1.5px,transparent 3px),radial-gradient(circle at 70% 82%,#fff 0 2px,transparent 3px); background-size:190px 190px,230px 230px,270px 270px; animation:dailyDrift 24s linear infinite; }
-@keyframes dailyDrift { from { transform:translateY(0) } to { transform:translateY(-35px) } }
-.vibe-card { width:min(92%,560px); margin:24px auto; padding:28px 22px; text-align:center; border:1px solid rgba(255,255,255,.65); border-radius:28px; background:rgba(255,255,255,.42); box-shadow:0 18px 55px rgba(80,50,90,.13); backdrop-filter:blur(14px); }
-.vibe-date,.vibe-footnote { color:var(--muted,#786879); font-size:.9rem; }
-.vibe-emoji { font-size:clamp(5rem,22vw,8rem); line-height:1.35; margin:16px 0; animation:vibePop .7s cubic-bezier(.2,1.5,.4,1); }
-.vibe-name { font-size:1.5rem; font-weight:800; margin:8px 0; }
-.vibe-description { font-size:1.05rem; line-height:1.6; max-width:430px; margin:0 auto 20px; }
-@keyframes vibePop { from { transform:scale(.5) rotate(-18deg); opacity:0 } to { transform:scale(1) rotate(0); opacity:1 } }
-.postcard-music { margin-top:14px; }
-.music-panel { padding:12px; border-radius:16px; background:rgba(255,255,255,.12); }
-.music-title { font-weight:700; margin-bottom:8px; }
-.music-controls { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:8px 0; }
-.music-controls button { border:0; border-radius:20px; padding:8px 14px; cursor:pointer; }
-.music-frame { width:100%; max-width:360px; height:90px; border:0; border-radius:12px; }
-@media (prefers-reduced-motion: reduce) { body::before,.vibe-emoji { animation:none; } }
+  /* плеер */
+  .player { display: flex; align-items: center; gap: 4px; min-width: 0; flex: 1; justify-content: flex-end; }
+  .player button { flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,165,205,0.45); background: rgba(255,111,165,0.28); color: #fff; cursor: pointer; }
+  .player span { min-width: 0; flex: 1; font-size: 0.72rem; color: #ffd6e8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
 
+  .menu-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .menu-grid button { font-size: 0.76rem; padding: 11px 4px; justify-content: flex-start; }
 
-/* Контрастная тёмная тема: фон не мешает читать текст и видеть кнопки */
-:root {
-  --daily-bg-a: #241326;
-  --daily-bg-b: #101323;
-  --daily-glow: rgba(116, 48, 91, .24);
-}
-body {
-  background: radial-gradient(circle at 18% 15%, var(--daily-glow), transparent 38%),
-              linear-gradient(135deg, var(--daily-bg-a), var(--daily-bg-b)) !important;
-  color: #fff7fb;
-}
-body::before { opacity: .13; }
-.vibe-card {
-  color: #fff7fb;
-  background: rgba(24, 12, 31, .94);
-  border: 1px solid rgba(255, 142, 190, .62);
-  box-shadow: 0 18px 55px rgba(0, 0, 0, .48), 0 0 24px rgba(222, 65, 135, .12);
-  backdrop-filter: blur(12px);
-}
-.vibe-date, .vibe-footnote { color: #e8bad0; }
-.vibe-name { color: #ffd1e5; }
-.vibe-description { color: #fff1f7; }
+  .chest-card img { flex: 1 1 0; }
 
-/* Основные действия и навигация */
-button, .menu-grid button, .nav-btn, .menu-btn,
-.extra button.act, .env-list button, .wheel-btn,
-.music-controls button, .dpad button, .answers button,
-.wheel-cats button, .extra-btn, .reset-mini-btn,
-.skip-btn, .wish-form button {
-  color: #fff !important;
-  background: linear-gradient(135deg, #c52d72, #852052) !important;
-  border: 1px solid rgba(255, 190, 218, .72) !important;
-  box-shadow: 0 4px 13px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255,255,255,.13);
-  font-weight: 650;
-  transition: transform .16s ease, filter .16s ease, box-shadow .16s ease;
-}
-button:hover, .menu-grid button:hover, .nav-btn:hover:not(:disabled),
-.menu-btn:hover, .extra button.act:hover, .wheel-btn:hover,
-.music-controls button:hover, .dpad button:hover, .answers button:hover,
-.wheel-cats button:hover, .extra-btn:hover, .reset-mini-btn:hover,
-.skip-btn:hover, .wish-form button:hover {
-  filter: brightness(1.2);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, .36), 0 0 13px rgba(255, 91, 158, .28);
-}
-button:active { transform: translateY(1px) scale(.97); }
-button:focus-visible { outline: 3px solid #ffe08a; outline-offset: 3px; }
-button:disabled, .nav-btn:disabled { filter: grayscale(.45); opacity: .42 !important; box-shadow: none; }
-.menu-grid button {
-  background: linear-gradient(145deg, rgba(107, 31, 76, .96), rgba(48, 20, 52, .98)) !important;
-  border: 1px solid rgba(255, 166, 205, .7) !important;
-}
-.menu-grid button b { color: #ffe08a; }
-.wheel-cats button.on, .extra button.act.on {
-  background: linear-gradient(135deg, #ed5796, #a52c69) !important;
-  border-color: #ffe0ed !important;
-  box-shadow: 0 0 0 2px rgba(255, 180, 211, .22), 0 5px 16px rgba(0,0,0,.32);
-}
-.wheel-btn.ghost { background: linear-gradient(135deg, #49304d, #302039) !important; }
-.music-panel, .love-card, .moments-card, .maze-hud, .quote,
-.check-row, .goal, .wish-form input, .extra textarea {
-  background-color: rgba(28, 15, 34, .88);
-}
-.wish-form input, .extra textarea { color: #fff !important; }
-.wish-form input::placeholder, .extra textarea::placeholder { color: #d7b6c8; }
+  /* вайб */
+  .vibe-page, .catch-page, .ball-page, .bubble-page { width: 100%; max-width: 380px; max-height: 100%; overflow-y: auto; text-align: center; }
+  .vibe-reel { font-size: 4.6rem; line-height: 1.3; width: 130px; height: 130px; margin: 0 auto; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 3px solid #ffd76a; background: rgba(255,255,255,0.08); }
+  .vibe-reel.spin { animation: reelShake 0.18s linear infinite; }
+  .vibe-reel.pop { animation: reelPop 0.7s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes reelShake { 50% { transform: translateY(-5px) rotate(5deg); } }
+  @keyframes reelPop { from { transform: scale(0.4) rotate(-30deg); } }
+  .vibe-name { font-size: 1.3rem; font-weight: 800; color: #ffd1e5; margin-top: 8px; }
+  .vibe-text { font-size: 0.95rem; line-height: 1.45; margin: 4px 0 8px; }
+  .stat { display: grid; grid-template-columns: 110px 1fr 40px; gap: 8px; align-items: center; font-size: 0.78rem; text-align: left; margin-bottom: 3px; }
+  .stat div { height: 8px; border-radius: 9px; background: rgba(255,255,255,0.12); overflow: hidden; }
+  .stat div i { display: block; height: 100%; width: 0; background: linear-gradient(90deg,#ff5c9d,#ffd76a); transition: width 1s ease; }
+  .vibe-advice, .vibe-pair { margin-top: 8px; padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,0.08); font-size: 0.86rem; }
+  .vibe-album { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; font-size: 1.2rem; }
 
-/* Исправленный музыкальный плеер и контрастные элементы управления */
-.music-frame { display:block; width:100%; max-width:560px; height:315px; margin:10px auto; border:1px solid rgba(255,255,255,.22); }
-.music-controls button {
-  color:#fff;
-  background:linear-gradient(135deg,#b83272,#6e3fc0);
-  border:1px solid rgba(255,255,255,.35);
-  box-shadow:0 5px 16px rgba(0,0,0,.3);
-  font-weight:700;
-  padding:10px 16px;
-}
-.music-controls button:hover { filter:brightness(1.16); transform:translateY(-1px); }
-@media (max-width:600px) { .music-frame { height:210px; } }
+  /* ловля */
+  .catch-hud { display: flex; justify-content: space-around; font-weight: 700; margin-bottom: 6px; }
+  .catch-field { position: relative; height: min(50dvh, 420px); border-radius: 18px; border: 1px solid rgba(255,175,210,0.4); background: rgba(20,8,26,0.6); overflow: hidden; touch-action: none; }
+  .catch-field > i { position: absolute; font-style: normal; font-size: 1.7rem; line-height: 1; transform: translateX(-50%); }
+  .catch-kab { position: absolute; bottom: 4px; left: 50%; font-size: 2.6rem; line-height: 1; transform: translateX(-50%); }
+  .catch-over { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 10px; background: rgba(20,8,26,0.82); line-height: 1.6; }
 
-/* Компактный аудиоплеер Яндекс Музыки: без видеокадра */
-.music-frame { display:block; width:100%; max-width:560px; height:110px; margin:10px auto; border:0; border-radius:12px; background:#17131f; }
-.music-yandex-link { display:inline-block; margin-top:8px; color:#ffd2e6; text-decoration:underline; font-weight:700; }
-@media (max-width:600px) { .music-frame { height:110px; } }
+  /* шар */
+  .ball { width: 230px; height: 230px; margin: 14px auto; display: flex; align-items: center; justify-content: center; border: none; border-radius: 50%; cursor: pointer; color: #fff; background: radial-gradient(circle at 32% 28%, #8a5aa8, #2a1238 55%, #0b0412); box-shadow: 0 18px 40px rgba(0,0,0,0.6), inset 0 0 30px rgba(255,150,210,0.25); }
+  .ball span { width: 140px; height: 140px; border-radius: 50%; display: flex; align-items: center; justify-content: center; padding: 10px; background: radial-gradient(circle,#3b2a7a,#160f38); font: 700 0.95rem/1.3 inherit; font-family: inherit; font-size: 1rem; transition: opacity 0.3s; }
+  .ball.shake { animation: chestShake 0.25s ease-in-out 5; }
 
-
-/* Дополнительные элементы музыкальной подборки и фотосундука */
-.music-search-note { padding: 12px; border-radius: 12px; background: rgba(255,255,255,.08); color: #f4eaf3; }
-.music-more { margin-top: 12px; text-align: left; color: #f4eaf3; }
-.music-more summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
-.music-more-list { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 7px 12px; padding: 8px 0 12px; }
-.music-more-list a, .music-artist-link { color: #f6cde5; text-decoration: underline; font-size: .9rem; }
-.music-artist-link { display: inline-block; margin: 8px 0; }
-.chest-card img { display: block; width: min(78vw, 390px); max-height: 290px; object-fit: cover; border-radius: 16px; }
-.chest-photo-caption { margin-top: 9px; color: #fff0f8; font-weight: 600; text-align: center; }
-.chest-photo-credit { display: block; margin-top: 4px; color: #e8c5da; font-size: .72rem; text-align: center; text-decoration: underline; }
-.chest-photo-error { padding: 20px; color: #fff; text-align: center; }
-@media (max-width: 420px) { .music-more-list { grid-template-columns: 1fr; } }
-
-.chest-card a { pointer-events: auto; }
-
-/* Сундук: фотография всегда остаётся внутри карточки */
-.chest-card {
-  box-sizing: border-box;
-  width: min(78%, 360px);
-  max-width: calc(100% - 24px);
-  overflow: hidden;
-  align-items: stretch;
-  min-width: 0;
-}
-.chest-card img {
-  display: block;
-  box-sizing: border-box;
-  flex: 1 1 auto;
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  height: auto;
-  min-height: 0;
-  max-height: min(34vh, 250px);
-  object-fit: contain;
-  border-radius: 9px;
-}
-.chest-photo-caption, .chest-photo-credit, .chest-card .we {
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-.chest-photo-caption { color: #3a1740; }
-.chest-photo-credit { color: #70415e; }
-.chest-card .we { color: #a52c67; }
-@media (max-width: 600px) {
-  .chest-card { width: min(82%, 340px); bottom: 132px; padding: 7px; }
-  .chest-card img { max-height: min(31vh, 210px); }
-}
-
-
-/* Компактная карточка сундука: содержимое не выходит за её границы */
-.chest-card {
-  box-sizing: border-box !important;
-  width: min(78%, 340px) !important;
-  max-width: calc(100% - 20px) !important;
-  max-height: calc(100% - 12px);
-  overflow: hidden !important;
-  padding: 8px !important;
-}
-.chest-card img {
-  display: block;
-  flex: 0 1 auto !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  height: auto !important;
-  max-height: min(27vh, 190px) !important;
-  object-fit: contain !important;
-}
-.chest-photo-caption, .chest-photo-credit, .chest-card .we {
-  flex: 0 0 auto;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-.music-start {
-  display: block; margin: 12px auto; padding: 12px 20px;
-  border: 1px solid rgba(255,210,230,.65); border-radius: 12px;
-  background: linear-gradient(135deg,#a52c67,#63315e); color: #fff;
-  font: inherit; font-weight: 700; cursor: pointer;
-}
+  /* пупырка */
+  .bubbles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; max-width: 320px; margin: 0 auto; }
+  .bubbles button { aspect-ratio: 1; border-radius: 50%; border: 1px solid rgba(255,220,240,0.5); background: radial-gradient(circle at 32% 28%, #fff 0 8%, #ff9ec7 30%, #9b3b74); cursor: pointer; font-size: 1.1rem; box-shadow: 0 3px 8px rgba(0,0,0,0.4); }
+  .bubbles button.popped { background: rgba(255,255,255,0.07); box-shadow: inset 0 2px 6px rgba(0,0,0,0.5); transform: scale(0.88); }
+  .bubble-msg { min-height: 44px; margin-top: 8px; font-size: 0.95rem; line-height: 1.4; }
+  @media (prefers-reduced-motion: reduce) { #bg i, #bg b, .vibe-reel.spin { animation: none; } }
